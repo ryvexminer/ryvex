@@ -1,5 +1,33 @@
 # Changelog
 
+## v1.17.7 (candidate, not published)
+
+### Security
+- Pool connections that use TLS (`stratum+ssl://` or `tls = true`) could accept
+  a forged certificate. The private keys of some emSign certificate authorities
+  are public, and Ryvex still trusted the emSign root above them. Someone able
+  to intercept your network traffic could pose as your pool, then read or change
+  what the miner exchanges with it, including the wallet address and the shares.
+  This version removes that root and refuses the affected certificates.
+  (CVE-2026-111943, RUSTSEC-2026-0381, RUSTSEC-2026-0382)
+- On the same connections, someone on the network could remove the extra
+  protection against future quantum computers from a later connection attempt.
+  Traffic stayed encrypted. (CVE-2026-123611, RUSTSEC-2026-0349)
+- Affected versions: every published version up to and including v1.17.6, on
+  Linux, HiveOS and Windows. The development-fee connections also use TLS and
+  are affected too.
+- Connections without TLS never had certificate protection. They remain
+  unencrypted, and this update does not change that.
+- What to do: update to v1.17.7. No configuration change is needed. Keep
+  `ssl_verify = true`, which is the default.
+
+### Changed
+- Other third-party libraries move to fixed versions. Ryvex does not call the
+  functions named in their security notices.
+- A date library that is no longer maintained is replaced. Log times, report
+  file names and report fields keep the same format.
+- GPU mining code and default settings are the same as in v1.17.6.
+
 ## v1.17.6 (2026-09-20)
 
 ### Fixed
