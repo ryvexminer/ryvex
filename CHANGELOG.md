@@ -21,12 +21,24 @@
 - What to do: update to v1.17.7. No configuration change is needed. Keep
   `ssl_verify = true`, which is the default.
 
+### Fixed
+- KawPoW and ProgPowZ refused every DAG above 6 GB, whatever the card. Ravencoin
+  passes that size at block 4,807,500, around March 2027, and mining would have
+  stopped on all cards, 12 and 24 GB models included. Ryvex now compares the DAG
+  with the memory available on the card. A card that is too small gets a message
+  with the memory needed and the memory available. Every version up to v1.17.6
+  has the old limit.
+- A long DAG preparation at an epoch change no longer triggers the hashrate
+  watchdog. When it lasted more than about 48 seconds, Ryvex restarted the GPU
+  as soon as the DAG was ready and prepared it again. A slow card could repeat
+  this without mining. v1.17.6 is affected too.
+
 ### Changed
 - Other third-party libraries move to fixed versions. Ryvex does not call the
   functions named in their security notices.
 - A date library that is no longer maintained is replaced. Log times, report
   file names and report fields keep the same format.
-- GPU mining code and default settings are the same as in v1.17.6.
+- GPU kernels and default settings are the same as in v1.17.6.
 
 ## v1.17.6 (2026-09-20)
 
@@ -429,7 +441,6 @@
 ### Notes
 - No mining kernel changes.
 - No protocol behavior changes.
-- Follow-up security and release reproducibility items are tracked in `docs/audits/audit-9-v1.5.1-release-hardening.md`.
 
 ## v1.5.0 (2026-05-21)
 

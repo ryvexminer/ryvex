@@ -22,7 +22,7 @@ This page records one reproducible RVN/KawPoW validation run from the last publi
 ## Command
 
 ```powershell
-target\release\ryvex.exe --benchmark --benchmark-duration 120 --benchmark-json target\codex-tmp\v190-release\kawpow-benchmark-120s.json --algo kawpow --config config.toml --no-api --dashboard-port 0 --log-console-level info
+target\release\ryvex.exe --benchmark --benchmark-duration 120 --benchmark-json kawpow-benchmark-120s.json --algo kawpow --config config.toml --no-api --dashboard-port 0 --log-console-level info
 ```
 
 The config file provided the local wallet and normal miner defaults. Benchmark mode did not submit pool shares.
