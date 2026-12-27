@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.17.7 (candidate, not published)
+## v1.17.7 (2026-12-27)
 
 ### Security
 - Pool connections that use TLS (`stratum+ssl://` or `tls = true`) could accept
@@ -42,6 +42,12 @@
 - A date library that is no longer maintained is replaced. Log times, report
   file names and report fields keep the same format.
 - GPU kernels and default settings are the same as in v1.17.6.
+
+### Known issues
+- The HiveOS package does not work from a Flight Sheet. HiveOS refuses the
+  installation because of the archive name. If you install the package by hand,
+  Ryvex mines but HiveOS shows a hashrate of 0. v1.17.6 has the same two
+  problems. The Windows and Linux packages are not affected.
 
 ## v1.17.6 (2026-09-20)
 
