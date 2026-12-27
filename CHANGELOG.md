@@ -32,6 +32,9 @@
   watchdog. When it lasted more than about 48 seconds, Ryvex restarted the GPU
   as soon as the DAG was ready and prepared it again. A slow card could repeat
   this without mining. v1.17.6 is affected too.
+- With a single graphics card, KawPoW wrote the DAG file to disk even with
+  `dag_cache_save = false`. Ryvex now respects this option. When several cards
+  mine KawPoW, the first one still writes the file so that the others can load it.
 
 ### Changed
 - Other third-party libraries move to fixed versions. Ryvex does not call the
