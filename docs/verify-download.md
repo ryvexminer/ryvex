@@ -26,7 +26,7 @@ sha256sum ryvex-vX.Y.Z-linux-x86_64.tar.gz
 HiveOS package:
 
 ```bash
-sha256sum ryvex-vX.Y.Z-hiveos.tar.gz
+sha256sum ryvex-X.Y.Z_hiveos.tar.gz
 ```
 
 Compare the output with the matching line in `SHA256SUMS.txt`. The values must match exactly.

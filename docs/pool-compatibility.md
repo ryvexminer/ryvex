@@ -56,8 +56,10 @@ New release claims should use fresh accepted-share validation if pool URLs, port
 
 | Pool preset | Endpoint | Evidence status | Notes |
 | --- | --- | --- | --- |
-| HeroMiners TCP | `stratum+tcp://ironfish.herominers.com:1145` | Pending live accepted-share validation | Run `--preflight` first, then complete a live validation window before claiming acceptance. |
-| HeroMiners EU TCP | `stratum+tcp://de.ironfish.herominers.com:1145` | Pending live accepted-share validation | Run `--preflight` first, then complete a live validation window before claiming acceptance. |
+| HeroMiners TCP | `stratum+tcp://ironfish.herominers.com:1145` | This address no longer exists (checked on 2026-12-30) | Do not use it. |
+| HeroMiners EU TCP | `stratum+tcp://de.ironfish.herominers.com:1145` | This address no longer exists (checked on 2026-12-30) | Do not use it. |
+
+Guided setup still fills in the first address for IRON when you give no other one. Give the address of your own pool with `--pool` or `--setup-pool`. The README shows the commands and how to check the address that Ryvex will use. This document records no accepted-share validation for an IronFish pool.
 
 ## ZANO
 

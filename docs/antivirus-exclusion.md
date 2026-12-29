@@ -159,7 +159,7 @@ sha256sum ryvex-vX.Y.Z-linux-x86_64.tar.gz
 
 **HiveOS:**
 ```bash
-sha256sum ryvex-vX.Y.Z-hiveos.tar.gz
+sha256sum ryvex-X.Y.Z_hiveos.tar.gz
 ```
 
 Compare the output with the matching archive line in `SHA256SUMS.txt` from the [release page](https://github.com/ryvexminer/ryvex/releases).

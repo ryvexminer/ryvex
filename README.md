@@ -2,7 +2,7 @@
 
 Ryvex is a multi-algorithm NVIDIA CUDA GPU miner for Ravencoin, Ergo, IronFish,
 Zano, FiroPoW coins (1% dev fee; FIRO exact-RC validation remains pending), and Pearl.
-Ryvex v1.17.7 is the current release. Download it from the [v1.17.7 GitHub release](https://github.com/ryvexminer/ryvex/releases/tag/v1.17.7).
+Ryvex v1.18.0 is the current release. Download it from the [v1.18.0 GitHub release](https://github.com/ryvexminer/ryvex/releases/tag/v1.18.0).
 
 > **v1.17 validation status:** historical v1.17 pool H2H records include parity
 > and winner results at their recorded commits.
@@ -98,6 +98,22 @@ Linux:
 
 Use `--setup-coin ERG`, `--setup-coin IRON`, `--setup-coin ZANO`, `--setup-coin FIRO`, `--setup-coin KIIRO`, or `--setup-coin PRL` for the other coins. FiroPoW coin profiles are separated by coin so FIRO and KIIRO use their own pool and dev-fee routes. Setup writes `config.toml` and generated launch files for the selected coin. The setup output prints the exact paths.
 
+For IRON, always give the address of your own pool: the HeroMiners address that setup fills in no longer exists.
+
+Windows:
+
+```powershell
+.\ryvex.exe --first-run-setup --setup-coin IRON --setup-pool stratum+tcp://YOUR_IRONFISH_POOL:PORT --setup-wallet YOUR_IRON_WALLET --setup-worker my-rig
+```
+
+Linux:
+
+```bash
+./ryvex --first-run-setup --setup-coin IRON --setup-pool stratum+tcp://YOUR_IRONFISH_POOL:PORT --setup-wallet YOUR_IRON_WALLET --setup-worker my-rig
+```
+
+Setup may still display the name `HeroMiners IRON`, and it does not display the address. Open the generated `config.toml` on your own computer: the `url` line is the address that Ryvex, `start-ryvex`, and `check-ryvex` will use. Do not share this file, it contains your wallet. To start without a configuration file, use `--algo fishhash --pool` with the address of your pool.
+
 ### 4. Check the install before mining
 
 Windows:
@@ -145,6 +161,19 @@ tls = true
 ```
 
 Use `stratum+ssl://` for TLS endpoints and `stratum+tcp://` for plaintext endpoints.
+
+### HiveOS
+
+Text written in "Extra config arguments" of the Flight Sheet is added to the generated `config.toml`.
+
+On HiveOS, Ryvex does not save the DAG when the miner stops: HiveOS closes a miner after 15 seconds, which is too short to write several GB on most disks. The next start prepares the DAG again. If your disk is fast enough, turn the save on:
+
+```toml
+[mining]
+dag_cache_save = true
+```
+
+With several cards, KawPoW still writes the DAG once at startup to share it between the cards.
 
 ## Preflight Diagnostics
 
@@ -247,7 +276,7 @@ ryvex [OPTIONS]
       --cpu                   Enable CPU worker
       --force-cpu             CPU-only mode
       --api-port <PORT>       HTTP API port [default: 8080]
-      --no-api                Disable HTTP API
+      --no-api                Disable HTTP API and skip live price network requests
       --dashboard-port <P>    Web dashboard port [default: 8081, 0=off]
       --diagnostics           Compatibility alias for support report export
       --diagnostics-output <PATH>
@@ -288,11 +317,10 @@ sha256sum ryvex-vX.Y.Z-linux-x86_64.tar.gz
 HiveOS:
 
 ```bash
-sha256sum ryvex-vX.Y.Z-hiveos.tar.gz
+sha256sum ryvex-X.Y.Z_hiveos.tar.gz
 ```
 
-In v1.17.7, HiveOS cannot install this package from a Flight Sheet and shows a
-hashrate of 0. See the known issues in the [changelog](CHANGELOG.md).
+Keep this file name: HiveOS reads the miner name, `ryvex`, from it.
 
 Compare the result with the matching archive line in `SHA256SUMS.txt`.
 

@@ -1,5 +1,132 @@
 # Changelog
 
+## v1.18.0 (2026-12-30)
+
+### Performance
+Compared with the published v1.17.6 Linux program, default settings, same card
+and same power limit on both sides. Each figure is the lower of two complete
+v1.17.6 / v1.18 / v1.18 / v1.17.6 cycles, rounded down.
+
+| Offline hashrate | RTX 3060 | RTX 4060 Ti | RTX 5060 |
+|------------------|----------|-------------|----------|
+| KawPoW           | +37%     | +15%        | +34%     |
+| ProgPowZ         | +23%     | +7%         | +24%     |
+| FiroPoW algorithm (offline; live FIRO shares pending) | +26% | +9% | +23% |
+
+- These gains depend on the card and its power limit. RTX 3090 cards limited to
+  220-260 W gained 7% to 15% on KawPoW in single-cycle checks. One RTX 2070
+  showed no change in a short check.
+- Pearl: at least 1.7 times (RTX 3060), 2.2 times (RTX 4060) and 2.8 times
+  (RTX 5060) more accepted shares per minute, on one public pool at a fixed
+  difficulty. The gain comes from a new default proof format (rank 128) that
+  earns more pool credit per attempt. Raw attempts per second do not increase:
+  they were about 2% lower on an RTX 3090 and 7% lower on an RTX 4060. A pool
+  that announces its own rank keeps that rank.
+- Pearl on RTX 50-series: a dedicated GPU path for this format adds about 7%.
+- Autolykos2 and FishHash: no measured gain, and no regression observed.
+- KawPoW: two optional settings, off by default, gained 2.3% in a one-hour
+  comparison on a live pool with a single RTX 3070 under Windows. No other card
+  has been measured. To turn them on, set the environment variables
+  `RYVEX_KAWPOW_NEXT_PERIOD=1` and `RYVEX_KAWPOW_LOOKAHEAD=1` before starting
+  Ryvex.
+
+### Fixed
+- Every fix of v1.17.7 is included: pool certificates, the 6 GB DAG limit, the
+  hashrate watchdog and `dag_cache_save = false`.
+- KawPoW and the FiroPoW algorithm keep their fast engine on NVIDIA drivers that
+  refuse newly compiled kernels. Two RTX 4070 cards on driver 535 reached about
+  43 MH/s on KawPoW in a short check, against about 4 MH/s with v1.17.6.
+- A single-GPU KawPoW rig no longer copies its DAG for other cards that do not
+  exist. That copy blocked startup for 93 seconds on an RTX 3070 and led to a
+  pool disconnect.
+- Ctrl+C now works while a DAG is being prepared, at startup and at an epoch
+  change. Ryvex could stay frozen until the end of the preparation, more than a
+  minute on an RTX 3060. Autolykos2 still finishes the table being generated,
+  5 to 13 seconds depending on the card.
+- A miner that saves its new DAG when it stops now says so, with the size and
+  the time it took. A second Ctrl+C quits right away without saving; it was
+  ignored before. No partial file is ever loaded by a later start.
+- KawPoW no longer reuses an incomplete light cache file. A full disk, or a stop
+  while this file was being written, left a partial file that later starts
+  accepted. The DAG was then wrong and its check still passed, so shares could be
+  rejected until the next epoch. v1.17.7 is affected too; there, `--flush-dag`
+  removes the file.
+- Linux: Ctrl+C while a kernel is being compiled no longer skips the normal
+  shutdown or crashes the program. This could also happen during mining.
+- The time spent preparing a DAG no longer counts as pool silence. When it lasted
+  more than 90 seconds, Ryvex closed a working connection and came back about one
+  second later. v1.17.7 is affected too.
+- KawPoW and FiroPoW always prepare the DAG of a new epoch before they mine it.
+  When the first block of an epoch arrived while a share was handled, or with a
+  reconnection, Ryvex mined it with the former DAG until the next block. When it
+  arrived during the first DAG preparation, this lasted until the following
+  epoch. The GPU then worked for nothing. The default KawPoW engine drops these
+  wrong results before they reach the pool; the slower fallback engine does not
+  check them all. v1.17.7 is affected too.
+- KawPoW and ProgPowZ no longer refuse every DAG above 6 GB, whatever the card.
+  Ravencoin passes that size at block 4,807,500, around March 2027, and mining
+  would have stopped on all cards, 12 and 24 GB models included. Ryvex now
+  compares the DAG with the memory available on the card. A card that is too
+  small gets a message with the memory needed and the memory available.
+- A long DAG preparation at an epoch change no longer triggers the hashrate
+  watchdog. When it lasted more than about 48 seconds, Ryvex restarted the GPU
+  as soon as the DAG was ready and prepared it again. v1.17.6 is affected too.
+- Pearl now identifies itself before it subscribes, as some pools require. One
+  such pool refused v1.17.6.
+- Pearl shares that finish just after a job update on the same block are now
+  submitted under their original job instead of being dropped as stale.
+- KawPoW and the FiroPoW algorithm no longer lose results when one GPU launch
+  finds more solutions than its buffer can hold.
+- GPU memory copies are now ordered before the kernels that read them. The
+  previous order caused intermittent wrong results in Pearl GPU tests.
+- An algorithm that is missing from the installed build, including one requested
+  with `--gpu-algo`, now stops with a clear error before mining starts.
+- `--no-api` no longer contacts the online price services.
+- HiveOS can install the package from a Flight Sheet. HiveOS reads the miner name
+  from the archive name, and the former name was refused. The archive is now
+  `ryvex-1.18.0_hiveos.tar.gz` and the miner name is `ryvex`.
+- HiveOS shows the hashrate again. The HiveOS agent asked for the statistics
+  without a port number and displayed 0. The port set in `h-manifest.conf` is now
+  the one used by both the miner and the statistics.
+- HiveOS lists only the cards that mine, each with its own slot number.
+
+### Changed
+- HiveOS no longer saves the DAG when the miner stops. HiveOS closes a miner after
+  15 seconds, too early to write several GB, so every stop took 15 seconds and
+  the file was lost. To save it anyway, for example with a fast disk, write
+  `[mining]` then `dag_cache_save = true` in the extra config of the Flight
+  Sheet. Linux and Windows are unchanged.
+- The four IronFish launchers are removed: the HeroMiners addresses they used no
+  longer exist. The FishHash algorithm and the IRON choice of guided setup stay.
+  Setup and the `--help` example still contain the former address, so give the
+  address of your own pool with `--pool` or `--setup-pool`. The README shows the
+  commands and how to check the address in use.
+- Benchmark reports use format version 4. They count completed work, state the
+  unit, identify the program that ran, and leave the energy field empty when
+  power readings do not cover the whole measurement.
+
+### Validation
+- Tested on Linux with one card per generation, with earlier v1.18 builds. The
+  GPU kernels for those cards are unchanged in this version. The program code
+  that launches them has changed since these tests.
+- Short pool runs of v1.18 builds had shares accepted on KawPoW, ProgPowZ, Pearl
+  and Autolykos2.
+
+### Still to be qualified
+- Windows: in offline runs of one minute or less, on one RTX 3070, an earlier
+  v1.18 build reached about 24 MH/s on KawPoW, 23.5 MH/s on ProgPowZ, 140 MH/s
+  on Autolykos2, 33 MH/s on FishHash and 120 MH/s on Pearl. These runs were not
+  compared with an earlier version. The FiroPoW algorithm needs a card with
+  10 GB: it stopped with a clear message. Another earlier v1.18 build gained
+  28% on KawPoW and 17% on ProgPowZ over v1.17.6 on the same card.
+- HiveOS: this version has not been run on a real HiveOS rig.
+- Power efficiency: no gain is claimed.
+- Long-run stability, and accepted-share validation on FishHash and FIRO.
+- Multi-GPU: only short KawPoW and Pearl runs on two cards.
+- ProgPowZ: one 15-minute pool run had 11 shares accepted and 2 refused as
+  duplicates. A later 5-minute run had none; the cause is not known.
+- These results do not promise profitability or pool income.
+
 ## v1.17.7 (2026-12-27)
 
 ### Security
